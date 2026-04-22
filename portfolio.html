@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Lakshmi Prasanth S — Backend Developer. Node.js, AWS, microservices." />
+  <title>Lakshmi Prasanth S · Backend Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg0: #07090d;
+      --bg1: #0c1017;
+      --card: rgba(18, 24, 34, 0.72);
+      --card-solid: #121822;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f0f3f8;
+      --muted: #9aa4b2;
+      --accent: #ff9f43;
+      --accent-dim: rgba(255, 159, 67, 0.14);
+      --blue: #5b9cf5;
+      --radius: 18px;
+      --max: 1080px;
+      --font: "Inter", system-ui, sans-serif;
+      --display: "Outfit", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg0);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 1rem;
+      min-height: 100vh;
+    }
+
+    /* Mesh + noise feel (CSS only) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(255, 159, 67, 0.12), transparent 55%),
+        radial-gradient(700px 450px at 95% 10%, rgba(91, 156, 245, 0.1), transparent 50%),
+        radial-gradient(600px 400px at 50% 100%, rgba(255, 159, 67, 0.06), transparent 45%),
+        linear-gradient(180deg, var(--bg1) 0%, var(--bg0) 100%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.35;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 1.25rem; }
+
+    /* Nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 9, 13, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand span { color: var(--accent); }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1.1rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    /* Hero */
+    .hero {
+      padding: 3rem 0 2.5rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    @media (min-width: 880px) {
+      .hero-grid { grid-template-columns: 1fr 280px; gap: 3rem; }
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    .hero-kicker::before {
+      content: "";
+      width: 28px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      border-radius: 2px;
+    }
+
+    .hero h1 {
+      font-family: var(--display);
+      font-size: clamp(2.1rem, 5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-role {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-summary {
+      color: var(--muted);
+      max-width: 54ch;
+      margin-bottom: 1.5rem;
+      font-size: 1.02rem;
+    }
+
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.7rem 1.2rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.875rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-2px); text-decoration: none; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #ff7b2e);
+      color: #0a0a0a;
+      box-shadow: 0 8px 28px rgba(255, 159, 67, 0.28);
+    }
+
+    .btn-primary:hover { box-shadow: 0 12px 36px rgba(255, 159, 67, 0.35); }
+
+    .btn-ghost {
+      background: var(--card);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover { border-color: rgba(255, 255, 255, 0.18); }
+
+    .hero-photo {
+      justify-self: center;
+    }
+
+    .hero-photo img {
+      width: min(260px, 100%);
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 159, 67, 0.12);
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-top: 2rem;
+    }
+
+    @media (min-width: 640px) {
+      .stats { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.1rem;
+      text-align: left;
+    }
+
+    .stat b {
+      display: block;
+      font-family: var(--display);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .stat span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Section */
+    section { padding: 3rem 0; scroll-margin-top: 72px; }
+
+    .section-head {
+      margin-bottom: 1.35rem;
+    }
+
+    .section-head h2 {
+      font-family: var(--display);
+      font-size: clamp(1.35rem, 3vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      margin-top: 0.35rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 60ch;
+    }
+
+    /* Skills */
+    .skill-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+    }
+
+    @media (min-width: 640px) {
+      .skill-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .skill-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.2rem;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .skill-card:hover {
+      border-color: rgba(255, 159, 67, 0.25);
+      background: rgba(18, 24, 34, 0.9);
+    }
+
+    .skill-card h3 {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 0.45rem;
+    }
+
+    .skill-card p { color: var(--muted); font-size: 0.92rem; }
+
+    /* Projects */
+    .timeline {
+      position: relative;
+      padding-left: 1.25rem;
+      border-left: 2px solid var(--border);
+      margin-left: 0.5rem;
+    }
+
+    .job {
+      margin-bottom: 2.5rem;
+    }
+
+    .job:last-child { margin-bottom: 0; }
+
+    .job-title {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .job-meta {
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+
+    .project {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.45rem;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+
+    .project::before {
+      content: "";
+      position: absolute;
+      left: calc(-1.25rem - 5px);
+      top: 1.5rem;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-dim);
+    }
+
+    .project h4 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .project .when {
+      font-size: 0.8rem;
+      color: var(--blue);
+      font-weight: 600;
+      margin-bottom: 0.85rem;
+    }
+
+    .project ul {
+      list-style: none;
+      margin: 0 0 1rem;
+    }
+
+    .project li {
+      position: relative;
+      padding-left: 1.1rem;
+      margin: 0.45rem 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .project li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.75rem;
+      top: 0.15rem;
+    }
+
+    .project li strong { color: var(--text); font-weight: 600; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.28rem 0.55rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .tag-row-label {
+      width: 100%;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0.75rem 0 0.35rem;
+    }
+
+    /* Education etc */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.45rem;
+    }
+
+    .panel p, .panel li { color: var(--muted); font-size: 0.94rem; }
+    .panel strong { color: var(--text); }
+    .panel .row { margin-bottom: 1rem; }
+    .panel .row:last-of-type { margin-bottom: 0; }
+
+    .cert-list { margin-top: 0.75rem; padding-left: 1.1rem; }
+    .cert-list li { margin: 0.4rem 0; }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 720px) {
+      .two { grid-template-columns: 1fr 1fr; }
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0 2.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav" aria-label="Site">
+    <div class="wrap nav-inner">
+      <div class="brand">Lakshmi <span>Prasanth</span> S</div>
+      <ul class="nav-links">
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#education">Education</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero wrap">
+    <div class="hero-grid">
+      <div>
+        <p class="hero-kicker">Backend · Cloud · Real-time</p>
+        <h1>Lakshmi Prasanth S</h1>
+        <p class="hero-role">Backend Developer</p>
+        <p class="hero-summary">
+          Building secure, high-performance systems with Node.js, AWS, and Docker — microservices,
+          WebSockets, and cloud-native delivery at scale.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="mailto:prasanthsathasivam2001@gmail.com">Get in touch</a>
+          <a class="btn btn-ghost" href="https://github.com/prasanth-sasuke" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="btn btn-ghost" href="https://www.linkedin.com/in/lakshmi-prasanth-s/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </div>
+        <div class="stats" aria-label="Highlights">
+          <div class="stat"><b>3+</b><span>Years experience</span></div>
+          <div class="stat"><b>10k+</b><span>Concurrent users (Nexwork)</span></div>
+          <div class="stat"><b>60%</b><span>Faster delivery (chat)</span></div>
+          <div class="stat"><b>40%</b><span>Cost cut (serverless)</span></div>
+        </div>
+      </div>
+      <div class="hero-photo">
+        <img src="1000631380.jpeg" alt="Lakshmi Prasanth S" width="260" height="260" loading="eager" />
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="about" class="wrap">
+      <div class="section-head">
+        <h2>About</h2>
+        <p>
+          Backend Developer with 3+ years designing and scaling high-performance systems using
+          <strong style="color: var(--text);">Node.js, AWS, MongoDB, PostgreSQL, and Docker</strong>.
+          Strong in serverless, REST, WebSockets, and DevOps — focused on clean code and automation.
+        </p>
+      </div>
+    </section>
+
+    <section id="skills" class="wrap">
+      <div class="section-head">
+        <h2>Technical skills</h2>
+        <p>Languages, data, cloud, and the tools I use day to day.</p>
+      </div>
+      <div class="skill-grid">
+        <div class="skill-card">
+          <h3>Languages &amp; frameworks</h3>
+          <p>Node.js, Express.js, JavaScript, TypeScript, Python, Flask, React.js</p>
+        </div>
+        <div class="skill-card">
+          <h3>Databases</h3>
+          <p>MongoDB, DynamoDB, PostgreSQL, MySQL</p>
+        </div>
+        <div class="skill-card">
+          <h3>Cloud &amp; APIs</h3>
+          <p>AWS Lambda, S3, SNS, Cognito, EventBridge, REST APIs, WebSockets, Twilio</p>
+        </div>
+        <div class="skill-card">
+          <h3>DevOps &amp; tools</h3>
+          <p>Docker, Kubernetes, GitHub Actions, CI/CD, Swagger, Postman, JWT, OAuth</p>
+        </div>
+        <div class="skill-card">
+          <h3>Queues / cache</h3>
+          <p>BullMQ, Redis</p>
+        </div>
+        <div class="skill-card">
+          <h3>Payments / healthcare</h3>
+          <p>Stripe, Claim MD</p>
+        </div>
+        <div class="skill-card" style="grid-column: 1 / -1;">
+          <h3>Observability</h3>
+          <p>CloudWatch, Winston (structured logging)</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="work" class="wrap">
+      <div class="section-head">
+        <h2>Experience</h2>
+        <p>Projects with tech stack and third-party integrations called out.</p>
+      </div>
+
+      <div class="timeline">
+        <div class="job">
+          <p class="job-title">Software Developer — Dreams Technologies</p>
+          <p class="job-meta">Jun 2025 – Present</p>
+
+          <article class="project">
+            <h4>Probity Care — Hospital / Patient / Insurance</h4>
+            <p class="when">Aug 2025 – Present · Microservices</p>
+            <ul>
+              <li>Built <strong>microservices</strong> for <strong>hospital onboarding, patients, insurance eligibility/coverage,</strong> and <strong>claims</strong> workflows.</li>
+              <li><strong>Node.js / Express</strong> backend; <strong>React.js</strong> UI integration.</li>
+              <li><strong>Docker</strong> on <strong>AWS</strong>; <strong>BullMQ</strong> + <strong>Redis</strong>; <strong>Socket.IO</strong> + structured <strong>logging</strong>.</li>
+            </ul>
+            <span class="tag-row-label">Tech</span>
+            <div class="tags">
+              <span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">React</span><span class="tag">Docker</span>
+              <span class="tag">AWS</span><span class="tag">REST</span><span class="tag">Socket.IO</span><span class="tag">Redis</span><span class="tag">BullMQ</span>
+            </div>
+            <span class="tag-row-label">Third-party</span>
+            <div class="tags"><span class="tag">Stripe</span><span class="tag">Claim MD</span></div>
+          </article>
+
+          <article class="project">
+            <h4>Nexwork Chat — Real-time messaging</h4>
+            <p class="when">Microservices · WebSocket</p>
+            <ul>
+              <li><strong>Node.js + Express</strong> microservices for <strong>10,000+</strong> concurrent users.</li>
+              <li><strong>Socket.IO</strong> — <strong>60%</strong> faster message delivery; <strong>MongoDB + Mongoose</strong> with tuned indexing.</li>
+              <li><strong>Docker + Kubernetes</strong> (99.9% uptime); <strong>JWT</strong> + <strong>OAuth 2.0</strong>; <strong>GitHub Actions</strong> CI/CD (2h → 15m); <strong>CloudWatch + Winston</strong>.</li>
+            </ul>
+            <span class="tag-row-label">Tech</span>
+            <div class="tags">
+              <span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">MongoDB</span><span class="tag">Mongoose</span>
+              <span class="tag">Socket.IO</span><span class="tag">Docker</span><span class="tag">Kubernetes</span>
+            </div>
+            <span class="tag-row-label">Third-party</span>
+            <div class="tags"><span class="tag">OAuth 2.0</span><span class="tag">GitHub Actions</span><span class="tag">CloudWatch</span></div>
+          </article>
+        </div>
+
+        <div class="job">
+          <p class="job-title">Junior Developer — Codenatives India Pvt. Ltd.</p>
+          <p class="job-meta">Jul 2022 – May 2025</p>
+
+          <article class="project">
+            <h4>Phenowise — Healthcare (HIPAA)</h4>
+            <p class="when">Serverless · Event-driven</p>
+            <ul>
+              <li><strong>AWS Lambda + DynamoDB</strong> — <strong>40%</strong> infra cost reduction.</li>
+              <li><strong>S3 + SNS</strong> for updates; <strong>5,000+</strong> providers; <strong>Twilio</strong> messaging.</li>
+              <li><strong>REST</strong> integrations; <strong>EventBridge + CloudWatch</strong> — <strong>35%</strong> efficiency; encryption at rest &amp; in transit.</li>
+            </ul>
+            <span class="tag-row-label">Tech</span>
+            <div class="tags">
+              <span class="tag">Node.js</span><span class="tag">Lambda</span><span class="tag">DynamoDB</span><span class="tag">S3</span>
+              <span class="tag">SNS</span><span class="tag">EventBridge</span><span class="tag">CloudWatch</span>
+            </div>
+            <span class="tag-row-label">Third-party</span>
+            <div class="tags"><span class="tag">Twilio</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="education" class="wrap">
+      <div class="section-head">
+        <h2>Education &amp; certifications</h2>
+      </div>
+      <div class="two">
+        <div class="panel">
+          <div class="row">
+            <strong>MCA</strong> — Alagappa University, Karaikudi · 2022 – 2024<br />
+            CGPA <strong>91%</strong> · Software Engineering &amp; DB Management
+          </div>
+          <div class="row">
+            <strong>BCA</strong> — Jairams Arts &amp; Science College, Karur · 2019 – 2022<br />
+            CGPA <strong>92%</strong> · Programming &amp; CS foundations
+          </div>
+        </div>
+        <div class="panel">
+          <strong style="color: var(--text);">Certifications</strong>
+          <ul class="cert-list">
+            <li>Complete 2023 Web Development Bootcamp — Udemy (Jan 2024)</li>
+            <li>HTML and CSS in Depth — Coursera/Meta (Jan 2023)</li>
+            <li>Programming with JavaScript — Coursera/Meta (Jan 2023)</li>
+            <li>Version Control (Git) — Coursera/Meta (Dec 2022)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="two">
+        <div class="panel">
+          <strong style="color: var(--text); display: block; margin-bottom: 0.5rem;">Languages</strong>
+          <p><strong>English</strong> — Professional · <strong>Tamil</strong> — Native</p>
+        </div>
+        <div class="panel">
+          <strong style="color: var(--text); display: block; margin-bottom: 0.5rem;">Awards</strong>
+          <p><strong>3rd Prize — AI Healthcare App</strong>, Dreams Technologies (2024)<br />ML-enhanced diagnostics for clinical settings.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="wrap">
+      <div class="section-head">
+        <h2>Contact</h2>
+        <p>Karur, Tamil Nadu, India</p>
+      </div>
+      <div class="panel">
+        <p>
+          <strong>Email:</strong> <a href="mailto:prasanthsathasivam2001@gmail.com">prasanthsathasivam2001@gmail.com</a><br />
+          <strong>Phone:</strong> <a href="tel:+919500573795">+91 9500573795</a><br />
+          <strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/lakshmi-prasanth-s/" target="_blank" rel="noopener noreferrer">linkedin.com/in/lakshmi-prasanth-s</a><br />
+          <strong>GitHub:</strong> <a href="https://github.com/prasanth-sasuke" target="_blank" rel="noopener noreferrer">github.com/prasanth-sasuke</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p>© <span id="y"></span> Lakshmi Prasanth S</p>
+  </footer>
+  <script>
+    document.getElementById("y").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
